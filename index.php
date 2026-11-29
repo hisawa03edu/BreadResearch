@@ -280,7 +280,8 @@ if (file_exists($configFile)) {
     <div class="sample-sort-toolbar"><label>並べ替え項目<select id="dataSortKey"></select></label><label>並べ替え方向<select id="dataSortDirection"><option value="asc">昇順</option><option value="desc">降順</option></select></label><span class="small-note">表示順は試験区に登録された番号です。列見出しからも並べ替えできます。</span></div>
     <div class="thumbnail-toolbar">
       <label class="inline-check"><input id="dataThumbnailToggle" type="checkbox"> サムネイルを表示（元画像・解析結果）</label>
-      <span class="small-note">OFF時は画像を読み込まないため、一覧を軽く表示できます。</span>
+      <label class="inline-check"><input id="dataProcessedAtToggle" type="checkbox" checked> 処理日時を表示</label>
+      <span class="small-note">サムネイルOFF時は画像を読み込まないため、一覧を軽く表示できます。</span>
     </div>
     <div class="selection-toolbar">
       <strong id="selectedSampleCount">選択データ：0件</strong>
@@ -399,6 +400,6 @@ if (file_exists($configFile)) {
 <section id="savedAnalysisPrintReport" class="saved-analysis-print-report" aria-hidden="true"></section>
 <canvas id="workCanvas" class="hidden"></canvas>
 <script defer src="assets/vendor/xlsx.full.min.js"></script>
-<script defer src="assets/app.js?v=10.6.0-treatment-sort1"></script>
+<script defer src="assets/app.js?v=10.6.0-processed-toggle1"></script>
 </body>
 </html>
