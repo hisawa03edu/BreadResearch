@@ -42,7 +42,7 @@ jobs:
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h localhost"
+          --health-cmd="mysqladmin ping --protocol=TCP -h 127.0.0.1"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=20
@@ -59,6 +59,19 @@ jobs:
           <?php
           return ['db'=>['host'=>'127.0.0.1','name'=>'bread_test','user'=>'bread_test','pass'=>'test-db','charset'=>'utf8mb4'],'login_password_plain'=>'test-only','app_name'=>'test','app_version'=>'10.6.0'];
           PHP
+          # The temporary MySQL initialization server must not count as ready.
+          ready=0
+          for attempt in $(seq 1 30); do
+            if php -r '$c=require "config.php";$d=$c["db"];try{$p=new PDO("mysql:host=".$d["host"].";dbname=".$d["name"],$d["user"],$d["pass"]);$p->query("SELECT 1");}catch(PDOException $e){exit(1);}'; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Test MySQL did not become ready"
+            exit 1
+          fi
           php -r '$c=require "config.php";$d=$c["db"];$p=new PDO("mysql:host=".$d["host"].";dbname=".$d["name"],$d["user"],$d["pass"]);foreach(explode(";",file_get_contents("schema.sql")) as $sql){if(trim($sql)!=="")$p->exec($sql);}'
       - name: Exercise deletion API
         run: |
