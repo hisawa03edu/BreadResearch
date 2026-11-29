@@ -13,7 +13,8 @@ let dataTableState={
   sortKey:'processed_at',
   sortDir:'desc',
   visibleColumns:{},
-  showThumbnails:false
+  showThumbnails:false,
+  filtersCollapsed:false
 };
 let filteredSamples=[];
 let selectedSampleIds=new Set();
@@ -780,7 +781,16 @@ function initDataTableState(){
  $('dataPageSize').value=String(dataTableState.pageSize||50);
  if($('dataThumbnailToggle'))$('dataThumbnailToggle').checked=!!dataTableState.showThumbnails;
  renderColumnPicker();
+ syncSampleFilterPanel();
 }
+function syncSampleFilterPanel(){
+ $('sampleFilterPanel').open=!dataTableState.filtersCollapsed;
+}
+function saveSampleFilterPanelState(){
+ dataTableState.filtersCollapsed=!$('sampleFilterPanel').open;
+ saveDataTableState();
+}
+$('sampleFilterPanel').addEventListener('toggle',saveSampleFilterPanelState);
 function saveDataTableState(){localStorage.setItem('breadDataTableState',JSON.stringify(dataTableState));}
 function setSampleColumnVisibility(key,visible){
  dataTableState.visibleColumns[key]=!!visible;
@@ -890,7 +900,7 @@ $('dataPrevPage').onclick=()=>{if(dataTableState.page>1){dataTableState.page--;r
 $('dataNextPage').onclick=()=>{dataTableState.page++;renderSamplesTable();};
 $('resetDataTable').onclick=()=>{
  localStorage.removeItem('breadDataTableState');
- dataTableState={search:'',page:1,pageSize:50,sortKey:'processed_at',sortDir:'desc',visibleColumns:{},showThumbnails:false};
+ dataTableState={search:'',page:1,pageSize:50,sortKey:'processed_at',sortDir:'desc',visibleColumns:{},showThumbnails:false,filtersCollapsed:false};
  initDataTableState();renderSamplesTable();
 };
 function updateSelectedSampleCount(){
