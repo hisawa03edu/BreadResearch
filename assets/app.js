@@ -782,10 +782,17 @@ function initDataTableState(){
  renderColumnPicker();
 }
 function saveDataTableState(){localStorage.setItem('breadDataTableState',JSON.stringify(dataTableState));}
+function setSampleColumnVisibility(key,visible){
+ dataTableState.visibleColumns[key]=!!visible;
+ dataTableState.page=1;
+ renderColumnPicker();
+ saveDataTableState();renderSamplesTable();
+}
 function renderColumnPicker(){
+ $('dataProcessedAtToggle').checked=!!dataTableState.visibleColumns.processed_at;
  $('columnPickerList').innerHTML=sampleColumns.map(c=>`<label class="column-check"><input type="checkbox" data-col="${c.key}" ${dataTableState.visibleColumns[c.key]?'checked':''}> ${esc(c.label)}</label>`).join('');
  $('columnPickerList').querySelectorAll('input').forEach(cb=>cb.onchange=()=>{
-   dataTableState.visibleColumns[cb.dataset.col]=cb.checked;dataTableState.page=1;saveDataTableState();renderSamplesTable();
+   setSampleColumnVisibility(cb.dataset.col,cb.checked);
  });
 }
 function compareValues(a,b,type){
@@ -877,6 +884,7 @@ $('dataSortKey').onchange=e=>{dataTableState.sortKey=e.target.value;dataTableSta
 $('dataSortDirection').onchange=e=>{dataTableState.sortDir=e.target.value;dataTableState.page=1;renderSamplesTable();};
 $('dataSearch').oninput=e=>{dataTableState.search=e.target.value;dataTableState.page=1;renderSamplesTable();};
 $('dataPageSize').onchange=e=>{dataTableState.pageSize=e.target.value==='all'?'all':Number(e.target.value);dataTableState.page=1;renderSamplesTable();};
+$('dataProcessedAtToggle').onchange=e=>setSampleColumnVisibility('processed_at',e.target.checked);
 $('dataThumbnailToggle').onchange=e=>{dataTableState.showThumbnails=!!e.target.checked;saveDataTableState();renderSamplesTable();};
 $('dataPrevPage').onclick=()=>{if(dataTableState.page>1){dataTableState.page--;renderSamplesTable();}};
 $('dataNextPage').onclick=()=>{dataTableState.page++;renderSamplesTable();};

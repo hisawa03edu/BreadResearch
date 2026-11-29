@@ -227,3 +227,35 @@ test('registered treatments can be edited and all sample sort options are access
  assert.match(source,/syncSampleSortControls\(\)/);
  for(const id of ['editTreatName','editTreatOrder','editTreatDescription','saveTreatmentEdit','dataSortKey','dataSortDirection'])assert.ok(html.includes('id="'+id+'"'));
 });
+
+
+test('timestamp visibility is synchronized with column picker and persisted without changing sort',()=>{
+ const elements={},storage=new Map();
+ let rendered=0;
+ const state={visibleColumns:{processed_at:true,treatment_name:true},page:3,sortKey:'processed_at',sortDir:'desc'};
+ const checkbox={dataset:{col:'processed_at'},checked:true};
+ const $=id=>elements[id]||=(id==='columnPickerList'?{innerHTML:'',querySelectorAll:()=>[checkbox]}:{checked:false});
+ const sandbox={$,
+  sampleColumns:[{key:'processed_at',label:'処理日時'},{key:'treatment_name',label:'試験区'}],
+  dataTableState:state,esc:x=>x,
+  localStorage:{setItem:(k,v)=>storage.set(k,v)},
+  renderSamplesTable:()=>rendered++
+ };
+ vm.createContext(sandbox);
+ vm.runInContext(between('function saveDataTableState','function compareValues'),sandbox);
+ sandbox.renderColumnPicker();
+ assert.equal($('dataProcessedAtToggle').checked,true);
+ sandbox.setSampleColumnVisibility('processed_at',false);
+ assert.equal($('dataProcessedAtToggle').checked,false);
+ assert.doesNotMatch($('columnPickerList').innerHTML,/data-col="processed_at" checked/);
+ assert.equal(JSON.parse(storage.get('breadDataTableState')).visibleColumns.processed_at,false);
+ assert.equal(state.sortKey,'processed_at');
+ assert.equal(state.sortDir,'desc');
+ assert.equal(state.visibleColumns.treatment_name,true);
+ checkbox.checked=true;checkbox.onchange();
+ assert.equal($('dataProcessedAtToggle').checked,true);
+ assert.equal(JSON.parse(storage.get('breadDataTableState')).visibleColumns.processed_at,true);
+ assert.equal(rendered,2);
+ assert.match(fs.readFileSync('index.php','utf8'),/id="dataProcessedAtToggle"/);
+ assert.match(source,/\$\('dataProcessedAtToggle'\)\.onchange=e=>setSampleColumnVisibility\('processed_at',e\.target\.checked\)/);
+});
