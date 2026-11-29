@@ -11,7 +11,7 @@ if (file_exists($configFile)) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= htmlspecialchars($appName, ENT_QUOTES, 'UTF-8') ?></title>
-<link rel="stylesheet" href="assets/style.css?v=10.6.0-treatment-sort1">
+<link rel="stylesheet" href="assets/style.css?v=10.6.0-filter-collapse1">
 </head>
 <body>
 <div id="loginView" class="center-card hidden">
@@ -258,6 +258,9 @@ if (file_exists($configFile)) {
 <section id="tab-data" class="tab-panel hidden">
   <div class="card">
     <h2>サンプル一覧</h2>
+    <details id="sampleFilterPanel" class="sample-filter-panel" open>
+      <summary>サンプルの条件フィルタ <span class="sample-filter-hint">クリックで展開・最小化</span></summary>
+      <div class="sample-filter-body">
     <div class="datatable-toolbar">
       <label>試験<select id="dataExperiment"></select></label>
       <label>全文検索<input id="dataSearch" type="search" placeholder="試験区、サンプル、日付など"></label>
@@ -283,6 +286,8 @@ if (file_exists($configFile)) {
       <label class="inline-check"><input id="dataProcessedAtToggle" type="checkbox" checked> 処理日時を表示</label>
       <span class="small-note">サムネイルOFF時は画像を読み込まないため、一覧を軽く表示できます。</span>
     </div>
+      </div>
+    </details>
     <div class="selection-toolbar">
       <strong id="selectedSampleCount">選択データ：0件</strong>
       <button id="selectFilteredSamples">検索結果をすべて選択</button>
@@ -400,6 +405,6 @@ if (file_exists($configFile)) {
 <section id="savedAnalysisPrintReport" class="saved-analysis-print-report" aria-hidden="true"></section>
 <canvas id="workCanvas" class="hidden"></canvas>
 <script defer src="assets/vendor/xlsx.full.min.js"></script>
-<script defer src="assets/app.js?v=10.6.0-processed-toggle1"></script>
+<script defer src="assets/app.js?v=10.6.0-filter-collapse1"></script>
 </body>
 </html>
