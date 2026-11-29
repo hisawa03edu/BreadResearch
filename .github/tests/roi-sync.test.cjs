@@ -259,3 +259,27 @@ test('timestamp visibility is synchronized with column picker and persisted with
  assert.match(fs.readFileSync('index.php','utf8'),/id="dataProcessedAtToggle"/);
  assert.match(source,/\$\('dataProcessedAtToggle'\)\.onchange=e=>setSampleColumnVisibility\('processed_at',e\.target\.checked\)/);
 });
+
+
+test('sample filters collapse and restore without changing search, sort or selection',()=>{
+ const panel={open:true,addEventListener(type,fn){assert.equal(type,'toggle');this.toggle=fn;}};
+ const state={filtersCollapsed:false,search:'3回区',sortKey:'treatment_display_order',sortDir:'asc',page:2,visibleColumns:{processed_at:false},showThumbnails:true};
+ let saved;
+ const sandbox={$:id=>{assert.equal(id,'sampleFilterPanel');return panel;},dataTableState:state,saveDataTableState:()=>{saved=JSON.parse(JSON.stringify(state));}};
+ vm.createContext(sandbox);
+ vm.runInContext(between('function syncSampleFilterPanel()','function saveDataTableState()'),sandbox);
+ panel.open=false;panel.toggle();
+ assert.equal(saved.filtersCollapsed,true);
+ assert.equal(saved.search,'3回区');assert.equal(saved.sortKey,'treatment_display_order');assert.equal(saved.page,2);
+ assert.equal(saved.visibleColumns.processed_at,false);assert.equal(saved.showThumbnails,true);
+ panel.open=true;sandbox.syncSampleFilterPanel();assert.equal(panel.open,false);
+ panel.open=true;panel.toggle();assert.equal(saved.filtersCollapsed,false);
+ const html=fs.readFileSync('index.php','utf8');
+ const start=html.indexOf('<details id="sampleFilterPanel"'),bodyEnd=html.indexOf('<div class="selection-toolbar">',start);
+ assert.ok(start>=0&&bodyEnd>start);
+ const filters=html.slice(start,bodyEnd);
+ for(const id of ['dataExperiment','dataSearch','dataPageSize','dataSortKey','dataThumbnailToggle','dataProcessedAtToggle'])assert.ok(filters.includes('id="'+id+'"'));
+ assert.match(filters,/<\/div>\s*<\/details>\s*$/);
+ assert.match(source,/filtersCollapsed:false/);
+ assert.match(source,/renderColumnPicker\(\);\s*syncSampleFilterPanel\(\);/);
+});
